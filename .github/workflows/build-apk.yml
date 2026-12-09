@@ -7,6 +7,7 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
@@ -22,13 +23,18 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+      - name: Install Android SDK packages
+        run: |
+          yes | sdkmanager --licenses
+          sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
 
-      - name: Build APK
+      - name: Extract source project
         run: |
           mkdir -p buildsrc
           unzip -q iPodHome_ZFold8_source_v0.1.zip -d buildsrc
+
+      - name: Build APK
+        run: |
           cd buildsrc/iPodHome_ZFold8
           gradle assembleDebug
 
@@ -37,3 +43,4 @@ jobs:
         with:
           name: iPod-Home-APK
           path: buildsrc/iPodHome_ZFold8/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
